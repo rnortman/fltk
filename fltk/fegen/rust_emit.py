@@ -129,6 +129,7 @@ def dispatch_kind(kind: str, runtime: str = RUNTIME) -> str:
     return f"{runtime}::dispatch::TEXT_KIND" if kind == gshape.TEXT_KIND else string(kind)
 
 
+# TODO(parse-entry-point-depth-limit): let the caller of an entry point set the depth limit.
 def parse_skeleton_lines(goal: str, parser_alias: str, failed: str, ok: str) -> list[str]:
     """The body of a one-call entry point: parse ``src`` as ``goal``, then hand over the tree.
 

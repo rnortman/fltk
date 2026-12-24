@@ -384,3 +384,7 @@ Done = the four parity cases pass on both backends and the doc sentence is in. L
 `crates/fltk-unparser-core/src/resolve.rs` (`resolve_spacing_specs`),
 `fltk/unparse/resolve_specs.py` (`resolve_spacing_specs`), `fltk/plumbing.py` (`unparse_cst`'s
 `resolve_spacing_specs` call).
+
+## `parse-entry-point-depth-limit`
+
+The generated one-call entry points, `parse_str` in `ast.rs` and `from_str` in `de.rs`, run the parser at `DEFAULT_MAX_DEPTH` (1000) and offer no way to lower it. That default is sized for an ~8 MiB stack; on a 2 MiB thread, deeply nested input can overflow the stack and abort the process before the limit trips. A caller on such a thread has to use `Parser` directly, with `set_max_depth`, and repeat the three checks of the entry point (depth, no result, unread input). brenn does so twice, in `brenn-dsl` and `brenn-facts-filter`. Add a variant of both entry points that takes `max_depth`. Its error should give the kind (too deep, or not in the language) and the error position beside the message, because `brenn-facts-filter` words its own errors. `ParseToAstError` and `ParseToTargetError` are public, so this needs an error type of its own or a deliberate breaking change. Done = both entry points have the variant, and a test on a 2 MiB thread gets an error for deep nesting. Location: `fltk/fegen/rust_emit.py` (`parse_skeleton_lines`), `fltk/fegen/gsm2ast_rs.py` (`emit_parse_str`), `fltk/fegen/gsm2serde_rs.py` (`emit_from_str`).
